@@ -26,10 +26,16 @@
             z-index: 0;
         }
         .ui {
-            position: relative;
+            /* --- UPDATED FOR DRAGGING --- */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            /* ---------------------------- */
+            
             z-index: 10;
             text-align: center;
-            pointer-events: none;
             width: 92%;
             max-width: 900px;
             background: rgba(5,5,15,0.65);
@@ -41,6 +47,11 @@
             max-height: 95vh;
             overflow-y: auto;
         }
+        
+        .ui:active {
+            cursor: grabbing;
+        }
+
         .ui > * { pointer-events: auto; }
         .ui::-webkit-scrollbar { width: 3px; }
         .ui::-webkit-scrollbar-track { background: transparent; }
@@ -274,9 +285,7 @@
     dirLight.position.set(1, 2, 3);
     scene.add(dirLight);
 
-    // ------------------------------------------------------------
-    //  A. ORIGINAL INFINITY LOOP
-    // ------------------------------------------------------------
+    // --- ORIGINAL INFINITY LOOP ---
     const loopPoints = [];
     for (let i = 0; i <= 160; i++) {
         const t = (i / 160) * Math.PI * 2;
@@ -292,9 +301,7 @@
     const infinityLoop = new THREE.Line(loopGeo, loopMat);
     scene.add(infinityLoop);
 
-    // ------------------------------------------------------------
-    //  B. ORIGINAL SPIRAL (13/8)
-    // ------------------------------------------------------------
+    // --- ORIGINAL SPIRAL ---
     const spiralPointsOld = [];
     for (let i = 0; i < 400; i++) {
         const theta = i * 0.12;
@@ -310,9 +317,7 @@
     const spiralOld = new THREE.Line(spiralGeoOld, spiralMatOld);
     scene.add(spiralOld);
 
-    // ------------------------------------------------------------
-    //  C. ORIGINAL 13 NODES
-    // ------------------------------------------------------------
+    // --- ORIGINAL 13 NODES ---
     const nodeGroup = new THREE.Group();
     const nMat1 = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 0.15 });
     const nMat2 = new THREE.MeshStandardMaterial({ color: 0x64ffff, emissive: 0x64ffff, emissiveIntensity: 0.12 });
@@ -325,29 +330,22 @@
         if (i > 0) {
             const p = (i - 1) % 13;
             const g = new THREE.BufferGeometry().setFromPoints([
-                new THREE.Vector3(Math.cos((p / 13) * Math.PI * 2) * r, Math.sin((p / 13) * Math.PI * 2) * r, (p % 2 ===
-                    0) ? 0.3 : -0.3),
+                new THREE.Vector3(Math.cos((p / 13) * Math.PI * 2) * r, Math.sin((p / 13) * Math.PI * 2) * r, (p % 2 === 0) ? 0.3 : -0.3),
                 new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, (i % 2 === 0) ? 0.3 : -0.3)
             ]);
-            const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x64ffff, transparent: true,
-                opacity: 0.08 }));
+            const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x64ffff, transparent: true, opacity: 0.08 }));
             nodeGroup.add(l);
         }
     }
     scene.add(nodeGroup);
 
-    // ------------------------------------------------------------
-    //  D. CENTRAL GAP SPHERE
-    // ------------------------------------------------------------
-    const gapMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.3,
-        transparent: true, opacity: 0.6, roughness: 0.1, metalness: 0.9 });
+    // --- CENTRAL GAP SPHERE ---
+    const gapMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.3, transparent: true, opacity: 0.6, roughness: 0.1, metalness: 0.9 });
     const gapSphere = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), gapMat);
     gapSphere.position.set(0, 0, 0);
     scene.add(gapSphere);
 
-    // ------------------------------------------------------------
-    //  E. PARTICLES
-    // ------------------------------------------------------------
+    // --- PARTICLES ---
     const pCount = 500;
     const pos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
@@ -360,58 +358,39 @@
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x64ffff, size: 0.01, transparent: true, opacity: 0.25,
-        blending: THREE.AdditiveBlending });
+    const pMat = new THREE.PointsMaterial({ color: 0x64ffff, size: 0.01, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending });
     const particles = new THREE.Points(pGeo, pMat);
     scene.add(particles);
 
     // ============================================================
-    //  UPGRADED SACRED GEOMETRY VISUALS (integrated)
+    //  UPGRADED SACRED GEOMETRY VISUALS
     // ============================================================
     const shapeGroup = new THREE.Group();
     scene.add(shapeGroup);
 
-    // 1. THE MERKABA (Star Tetrahedron) - The 13th / Transcendence
+    // 1. THE MERKABA
     const merkabaGeo = new THREE.TetrahedronGeometry(1.5);
-    const merkabaMat = new THREE.MeshStandardMaterial({
-        color: 0x64ffff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.3,
-        emissive: 0x64ffff,
-        emissiveIntensity: 0.5
-    });
+    const merkabaMat = new THREE.MeshStandardMaterial({ color: 0x64ffff, wireframe: true, transparent: true, opacity: 0.3, emissive: 0x64ffff, emissiveIntensity: 0.5 });
     const merkaba1 = new THREE.Mesh(merkabaGeo, merkabaMat);
     const merkaba2 = new THREE.Mesh(merkabaGeo, merkabaMat);
-    merkaba2.rotation.x = Math.PI; // Invert to create the star
+    merkaba2.rotation.x = Math.PI;
     merkaba1.add(merkaba2);
     shapeGroup.add(merkaba1);
 
-    // 2. THE 12-GRID (Dodecahedron) - The Mind / 144 Matrix
+    // 2. THE 12-GRID
     const dodecaGeo = new THREE.DodecahedronGeometry(2.2);
-    const dodecaMat = new THREE.MeshStandardMaterial({
-        color: 0xff64ff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.15
-    });
+    const dodecaMat = new THREE.MeshStandardMaterial({ color: 0xff64ff, wireframe: true, transparent: true, opacity: 0.15 });
     const dodeca = new THREE.Mesh(dodecaGeo, dodecaMat);
     shapeGroup.add(dodeca);
 
-    // 3. THE TORUS (Energy Field) - Gaia's 7.83Hz Heartbeat
+    // 3. THE TORUS
     const torusGeo = new THREE.TorusGeometry(2.8, 0.05, 16, 100);
-    const torusMat = new THREE.MeshStandardMaterial({
-        color: 0xffd700,
-        emissive: 0xffd700,
-        emissiveIntensity: 0.2,
-        transparent: true,
-        opacity: 0.4
-    });
+    const torusMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 0.2, transparent: true, opacity: 0.4 });
     const torus = new THREE.Mesh(torusGeo, torusMat);
-    torus.rotation.x = Math.PI / 2; // Lay it flat like a halo
+    torus.rotation.x = Math.PI / 2;
     shapeGroup.add(torus);
 
-    // 4. THE SACRED SPIRAL (13/8 M3 Harmonic) - NEW added spiral
+    // 4. THE SACRED SPIRAL (NEW)
     const spiralPointsNew = [];
     for (let i = 0; i < 600; i++) {
         const theta = i * 0.08;
@@ -419,7 +398,7 @@
         spiralPointsNew.push(new THREE.Vector3(
             Math.cos(theta * (13 / 8)) * r,
             Math.sin(theta * (13 / 8)) * r,
-            (theta * 0.1) - 2 // spirals upward
+            (theta * 0.1) - 2
         ));
     }
     const spiralGeoNew = new THREE.BufferGeometry().setFromPoints(spiralPointsNew);
@@ -427,59 +406,49 @@
     const spiralNew = new THREE.Line(spiralGeoNew, spiralMatNew);
     shapeGroup.add(spiralNew);
 
-    // ------------------------------------------------------------
-    //  F. ANIMATION LOOP  (unified — old + new)
-    // ------------------------------------------------------------
-    let t = 0;          // for original elements
-    let time = 0;       // for new shapeGroup elements
+    // ============================================================
+    //  ANIMATION LOOP
+    // ============================================================
+    let t = 0;
+    let time = 0;
 
     function animateVisuals() {
         requestAnimationFrame(animateVisuals);
-
-        // --- Original animation timers ---
         t += 0.006;
         time += 0.01;
 
-        // Original: infinity loop
+        // Original
         infinityLoop.rotation.x = Math.sin(t * 0.2) * 0.1;
         infinityLoop.rotation.y += 0.003;
         infinityLoop.rotation.z = Math.sin(t * 0.15) * 0.05;
 
-        // Original: spiral (old)
         spiralOld.rotation.y += 0.005;
         spiralOld.rotation.x = Math.sin(t * 0.1) * 0.05;
 
-        // Original: nodes
         nodeGroup.rotation.y += 0.002;
         nodeGroup.rotation.z = Math.sin(t * 0.08) * 0.03;
 
-        // Original: gap sphere pulse
         gapSphere.material.emissiveIntensity = 0.4 + Math.sin(t * 2) * 0.2;
         gapSphere.scale.setScalar(1 + Math.sin(t * 2.5) * 0.12);
 
-        // Original: particles drift
         particles.rotation.y += 0.0005;
 
-        // --- New sacred geometry animation ---
-        // 1. Merkaba spins in opposite directions (13/8 sideways)
+        // Sacred Geometry
         merkaba1.rotation.y += 0.005;
         merkaba1.rotation.x += 0.003;
-        merkaba2.rotation.y -= 0.008; // Counter-rotation
+        merkaba2.rotation.y -= 0.008;
 
-        // 2. Dodecahedron slowly rotates the 12-grid
         dodeca.rotation.y -= 0.002;
         dodeca.rotation.z += 0.001;
 
-        // 3. Torus pulses (Gaia's breath)
         const pulse = 1 + Math.sin(time * 2) * 0.05;
         torus.scale.set(pulse, pulse, 1);
-        torus.rotation.z += 0.002; // Slow spin
+        torus.rotation.z += 0.002;
 
-        // 4. Spiral (new) expands and contracts
         spiralNew.rotation.z += 0.01;
         spiralNew.scale.setScalar(1 + Math.sin(time) * 0.02);
 
-        // --- Camera drift (combine both gently) ---
+        // Camera drift
         camera.position.x = Math.sin(t * 0.04) * 0.3 + Math.sin(time * 0.5) * 0.2;
         camera.position.y = Math.cos(t * 0.05) * 0.15 + Math.cos(time * 0.3) * 0.1;
         camera.lookAt(0, 0, 0);
@@ -495,11 +464,10 @@
     });
 
     // ============================================================
-    //  2.  AUDIO ENGINE (Web Audio)
+    //  2.  AUDIO ENGINE
     // ============================================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    // Frequency definitions
     const SOLFEGGIO = [
         { hz: 174, name: 'Foundation' },
         { hz: 285, name: 'Healing' },
@@ -518,13 +486,8 @@
     let activeGains = [];
     let isPlaying = false;
 
-    function getVolume() {
-        return parseFloat(document.getElementById('volumeSlider').value);
-    }
-
-    function getReverb() {
-        return parseFloat(document.getElementById('reverbSlider').value);
-    }
+    function getVolume() { return parseFloat(document.getElementById('volumeSlider').value); }
+    function getReverb() { return parseFloat(document.getElementById('reverbSlider').value); }
 
     function createOscillator(freq, volume, type = 'sine', duration = null) {
         const osc = audioCtx.createOscillator();
@@ -534,7 +497,7 @@
         gain.gain.setValueAtTime(0, audioCtx.currentTime);
         gain.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + 0.3);
         osc.connect(gain);
-        // Add reverb simulation via delay/feedback
+        
         if (getReverb() > 0.05) {
             const delay = audioCtx.createDelay(1.2);
             const feedback = audioCtx.createGain();
@@ -570,16 +533,10 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const vol = getVolume();
         const volScaled = Math.min(vol * 0.6, 0.4);
-        // Fundamental
         createOscillator(freq, volScaled, 'sine', duration);
-        // Add soft harmonic at 2x
-        if (freq < 900) {
-            createOscillator(freq * 2, volScaled * 0.15, 'sine', duration);
-        }
-        // Add gentle shimmer at 3x
-        if (freq * 3 < 3000) {
-            createOscillator(freq * 3, volScaled * 0.06, 'sine', duration);
-        }
+        if (freq < 900) createOscillator(freq * 2, volScaled * 0.15, 'sine', duration);
+        if (freq * 3 < 3000) createOscillator(freq * 3, volScaled * 0.06, 'sine', duration);
+        
         isPlaying = true;
         document.getElementById('status').innerHTML = `⟡ ${name} (${freq} Hz) active — harmonics resonating`;
         document.getElementById('status').style.color = '#ffd700';
@@ -597,7 +554,6 @@
     function playGaia() {
         if (isPlaying) stopAll();
         const vol = getVolume() * 0.6;
-        // 7.83 Hz fundamental
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -605,7 +561,7 @@
         gain.gain.setValueAtTime(0, audioCtx.currentTime);
         gain.gain.linearRampToValueAtTime(Math.min(vol, 0.35), audioCtx.currentTime + 0.5);
         osc.connect(gain);
-        // Add tremolo (earth's breath)
+        
         const lfo = audioCtx.createOscillator();
         const lfoGain = audioCtx.createGain();
         lfo.frequency.setValueAtTime(0.4, audioCtx.currentTime);
@@ -613,7 +569,7 @@
         lfo.connect(lfoGain);
         lfoGain.connect(gain.gain);
         lfo.start();
-        // Add reverb
+        
         if (getReverb() > 0.05) {
             const delay = audioCtx.createDelay(1.5);
             const fb = audioCtx.createGain();
@@ -637,12 +593,10 @@
     function playM3() {
         if (isPlaying) stopAll();
         const vol = getVolume() * 0.7;
-        // Fundamental 160 Hz
         createOscillator(M3_FREQ, Math.min(vol, 0.4), 'sine');
         createOscillator(M3_FREQ * 2, vol * 0.2, 'sine');
         createOscillator(M3_FREQ * 3, vol * 0.1, 'sine');
         createOscillator(M3_FREQ * 4, vol * 0.05, 'sine');
-        // The sideways shimmer: 13/8 * 160 = 260 Hz
         createOscillator(M3_FREQ * (13 / 8), vol * 0.12, 'sine');
         isPlaying = true;
         document.getElementById('status').innerHTML = `⟡ M3 (${M3_FREQ} Hz) — 13/8 sideways active`;
@@ -652,7 +606,6 @@
     function playHealBlend() {
         if (isPlaying) stopAll();
         const vol = getVolume() * 0.5;
-        // 528 (Transformation) + 639 (Connection) + 741 (Awakening)
         [528, 639, 741].forEach((f, i) => {
             const v = vol * (i === 0 ? 0.5 : 0.35);
             createOscillator(f, Math.min(v, 0.25), 'sine');
@@ -723,8 +676,39 @@
         if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); stopAll(); }
     });
 
-    console.log('✦ M3 Gateway + Sacred Geometry Temple active');
-    console.log('Keys: [M] M3  [G] Gaia  [H] Heal  [Space/Esc] Stop');
+    // ============================================================
+    //  4.  DRAGGABLE UI LOGIC
+    // ============================================================
+    const uiPanel = document.querySelector('.ui');
+    let isDragging = false;
+    let offsetX, offsetY;
+
+    uiPanel.addEventListener('mousedown', (e) => {
+        // Don't drag if clicking buttons or sliders
+        if(e.target.tagName.toLowerCase() === 'input' || e.target.tagName.toLowerCase() === 'button') return;
+        
+        isDragging = true;
+        const rect = uiPanel.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+
+        // Remove centering transform so it can move freely
+        uiPanel.style.transform = 'none';
+        uiPanel.style.left = rect.left + 'px';
+        uiPanel.style.top = rect.top + 'px';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        uiPanel.style.left = (e.clientX - offsetX) + 'px';
+        uiPanel.style.top = (e.clientY - offsetY) + 'px';
+    });
+
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+    });
+
+    console.log('✦ M3 Gateway + Sacred Geometry + Draggable UI active');
 </script>
 </body>
 </html>
